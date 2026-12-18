@@ -1,0 +1,53 @@
+x-database-env: &database-env
+  POSTGRES_USER: ${POSTGRES_USER:-expense}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-expense}
+  POSTGRES_DB: ${POSTGRES_DB:-expense}
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      <<: *database-env
+    volumes:
+      # Дані БД живуть у томі й переживають перезапуск та перестворення контейнерів
+      - pgdata:/var/lib/postgresql
+    ports:
+      # Лише для локальної розробки й тестів; назовні порт не відкривається
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  app:
+    build: .
+    image: expense-app:latest
+    environment:
+      <<: *database-env
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      # Ключ підпису JWT. Значення за замовчуванням немає навмисно
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY (at least 32 characters) in .env, see .env.example}
+      JWT_ACCESS_TOKEN_EXPIRES_MINUTES: ${JWT_ACCESS_TOKEN_EXPIRES_MINUTES:-60}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz/ready', timeout=2)"
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  pgdata:

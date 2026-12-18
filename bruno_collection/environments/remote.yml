@@ -1,0 +1,11 @@
+name: remote
+variables:
+  - name: base_url
+    value: https://expense-api.example.com
+  - name: admin_username
+    value: admin
+  - name: admin_password
+    value: ""
+    secret: true
+  - name: user_password
+    value: bruno-user-password

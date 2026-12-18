@@ -1,0 +1,9 @@
+argon2-cffi
+flask
+flask-jwt-extended
+flask-migrate
+flask-sqlalchemy
+gunicorn
+marshmallow
+psycopg[binary]
+sqlalchemy

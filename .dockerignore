@@ -1,0 +1,7 @@
+# До образу потрапляє лише те, що потрібно для запуску
+*
+!app/
+!migrations/
+!docker-entrypoint.sh
+!requirements.txt
+**/__pycache__/
